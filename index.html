@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Math Whiz Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            transition: background-color 0.5s ease;
+        }
+        .card {
+            background-color: white;
+            padding: 2rem;
+            border-radius: 1rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s ease-in-out;
+            position: relative;
+        }
+        .btn {
+            transition: all 0.2s ease-in-out;
+        }
+        .btn:hover {
+            transform: scale(1.05);
+        }
+        .feedback {
+            height: 2.5rem; /* Reserve space to prevent layout shifts */
+        }
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 50;
+        }
+        .modal-content {
+            background: white;
+            padding: 2rem;
+            border-radius: 1rem;
+            width: 90%;
+            max-width: 500px;
+        }
+        #settings-scroll-area {
+            max-height: 65vh;
+            overflow-y: auto;
+            padding: 0 1rem; /* Add padding for scrollbar space */
+            margin: 0 -1rem; /* Compensate for padding to maintain alignment */
+        }
+        /* Progress Bar Styles */
+        .progress-bar-container {
+            background-color: #e5e7eb; /* gray-200 */
+            border-radius: 9999px;
+            height: 0.75rem; /* h-3 */
+            width: 100%;
+            position: relative;
+            overflow: hidden;
+        }
+        .progress-bar-green {
+            background-color: #10b981; /* emerald-500 */
+            position: absolute;
+            left: 50%;
+            height: 100%;
+            transition: width 0.3s ease-in-out;
+        }
+        .progress-bar-red {
+            background-color: #ef4444; /* red-500 */
+            position: absolute;
+            right: 50%;
+            height: 100%;
+            transition: width 0.3s ease-in-out;
+        }
+        /* Circular Timer Styles */
+        #timer-progress {
+            transition: stroke-dashoffset 0.2s linear, stroke 0.3s ease-in-out;
+        }
+        #timer-text {
+            font-family: 'Inter', sans-serif;
+            fill: #4338ca; /* indigo-700 */
+        }
+    </style>
+</head>
+<body class="bg-gray-300 flex flex-col min-h-screen">
+
+    <main class="flex-grow flex items-center justify-center w-full">
+        <!-- Main App Container -->
+        <div class="card w-full max-w-md mx-4 text-center">
+            <h1 class="text-3xl font-bold text-gray-800 mb-2">Math Whiz Quiz</h1>
+
+            <!-- Start View -->
+            <div id="start-view" class="">
+                <p class="text-lg text-gray-600 my-8">Press Start to begin the quiz!</p>
+                <button id="startGameBtn" class="btn w-full bg-indigo-600 text-white font-bold py-3 px-4 rounded-md hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">Start Quiz</button>
+            </div>
+            
+            <!-- Game View -->
+            <div id="game-view" class="hidden">
+                <!-- Top Info Bar: Question Counter & Timer -->
+                <div class="flex justify-center items-center bg-gray-100 p-3 rounded-lg mb-4 space-x-16">
+                    <!-- Question Counter -->
+                    <div class="text-lg font-semibold text-gray-700">
+                        Question <span id="currentQuestionNumber">1</span> / <span id="totalQuestions">10</span>
+                    </div>
+
+                    <!-- Timer Display -->
+                    <div id="timer-display" class="flex flex-col justify-center items-center">
+                        <svg class="w-20 h-20 transform -rotate-90">
+                            <circle class="text-gray-300" stroke-width="7" stroke="currentColor" fill="transparent" r="30" cx="40" cy="40" />
+                            <circle id="timer-progress" class="text-purple-600" stroke-width="7" stroke-linecap="round" stroke="currentColor" fill="transparent" r="30" cx="40" cy="40" />
+                            <text id="timer-text" class="text-xl font-bold" x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" transform="rotate(90 40 40)">0s</text>
+                        </svg>
+                        <div id="target-time-label" class="text-xs text-gray-500 mt-1"></div>
+                    </div>
+                </div>
+        
+                <!-- Question Display -->
+                <div id="question-band" class="mt-4 mb-4 p-4 rounded-lg border-2 border-dashed bg-gray-100">
+                    <p id="question" class="text-4xl font-bold text-gray-800">Ready?</p>
+                </div>
+        
+                <!-- Answer Input -->
+                <div class="mb-4">
+                    <input type="number" id="answer" placeholder="Your answer" class="w-full p-3 text-center text-lg border border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500" autocomplete="off">
+                </div>
+        
+                <!-- Action Buttons -->
+                <div class="grid grid-cols-1 gap-4">
+                     <button id="checkBtn" class="btn w-full bg-indigo-600 text-white font-bold py-3 px-4 rounded-md hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">Check Answer</button>
+                     <button id="nextBtn" class="btn w-full bg-[#E97132] text-white font-bold py-3 px-4 rounded-md hover:bg-[#d3652b] hidden">Next Question</button>
+                </div>
+        
+                <!-- Feedback Message -->
+                <div id="feedback" class="feedback mt-4 text-xl font-semibold"></div>
+            </div>
+
+             <!-- End View -->
+            <div id="end-view" class="hidden">
+                <h2 class="text-2xl font-bold text-gray-800 mb-4">Quiz Complete!</h2>
+                <p class="text-xl text-gray-600 mb-6">Your final score is:</p>
+                <p id="finalScore" class="text-5xl font-bold text-indigo-600 mb-8">0 / 0</p>
+                <button id="restartTestBtn" class="btn w-full bg-indigo-600 text-white font-bold py-3 px-4 rounded-md hover:bg-indigo-700">Restart Quiz</button>
+            </div>
+    
+            <!-- Restart Button -->
+            <button id="restartBtn" class="absolute top-4 left-4 text-gray-400 hover:text-gray-600 hidden">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h5M20 20v-5h-5" />
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 9a9 9 0 0114.13-5.13M20 15a9 9 0 01-14.13 5.13" />
+                </svg>
+            </button>
+            
+            <!-- Settings Button -->
+            <button id="settingsBtn" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                </svg>
+            </button>
+        </div>
+    
+        <!-- Settings Modal -->
+        <div id="settingsModal" class="modal-overlay hidden">
+            <div class="modal-content">
+                <h2 class="text-2xl font-bold mb-6 text-center">Settings</h2>
+                <div id="settings-scroll-area" class="space-y-4">
+                    <div>
+                        <label for="defaultLevel" class="block text-sm font-medium text-gray-700">Default Level</label>
+                        <input type="number" id="defaultLevel" class="mt-1 block w-full p-2 border border-gray-300 rounded-md shadow-sm">
+                    </div>
+                    <div>
+                        <label for="testQuestionCount" class="block text-sm font-medium text-gray-700">Number of Questions in Quiz</label>
+                        <input type="number" id="testQuestionCount" class="mt-1 block w-full p-2 border border-gray-300 rounded-md shadow-sm">
+                    </div>
+                     <div>
+                        <label for="scoreCorrect" class="block text-sm font-medium text-gray-700">Points for Correct & Fast</label>
+                        <input type="number" id="scoreCorrect" class="mt-1 block w-full p-2 border border-gray-300 rounded-md shadow-sm">
+                    </div>
+                    <div>
+                        <label for="transitionTime" class="block text-sm font-medium text-gray-700">Transition Time (seconds)</label>
+                        <input type="number" id="transitionTime" class="mt-1 block w-full p-2 border border-gray-300 rounded-md shadow-sm">
+                    </div>
+                    <div>
+                        <label for="pointsWrong" class="block text-sm font-medium text-gray-700">Points Deducted for Wrong Answer</label>
+                        <input type="number" id="pointsWrong" class="mt-1 block w-full p-2 border border-gray-300 rounded-md shadow-sm">
+                    </div>
+                    
+                    <!-- Timer Settings Group -->
+                    <div class="border-t pt-4 border-gray-200 space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Enable/Disable Timer</label>
+                             <div class="mt-2 flex items-center">
+                                <input id="showTimer" type="checkbox" class="h-4 w-4 text-indigo-600 border-gray-300 rounded focus:ring-indigo-500">
+                            </div>
+                        </div>
+                        <div class="timer-dependent">
+                            <label for="targetTime" class="block text-sm font-medium text-gray-700">Target Time (seconds)</label>
+                            <input type="number" id="targetTime" class="mt-1 block w-full p-2 border border-gray-300 rounded-md shadow-sm">
+                        </div>
+                        <div class="timer-dependent">
+                            <label for="slowFailTime" class="block text-sm font-medium text-gray-700">Slow Fail Time (seconds)</label>
+                            <input type="number" id="slowFailTime" class="mt-1 block w-full p-2 border border-gray-300 rounded-md shadow-sm">
+                        </div>
+                         <div class="timer-dependent">
+                            <label for="scoreCorrectSlow" class="block text-sm font-medium text-gray-700">Points for Correct & Slow</label>
+                            <input type="number" id="scoreCorrectSlow" class="mt-1 block w-full p-2 border border-gray-300 rounded-md shadow-sm">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Enabled Operations</label>
+                        <div class="mt-2 space-y-2">
+                            <div class="flex items-center">
+                                <input id="opAddition" type="checkbox" class="h-4 w-4 text-indigo-600 border-gray-300 rounded focus:ring-indigo-500">
+                                <label for="opAddition" class="ml-2 block text-sm text-gray-900">Addition</label>
+                            </div>
+                            <div class="flex items-center">
+                                <input id="opSubtraction" type="checkbox" class="h-4 w-4 text-indigo-600 border-gray-300 rounded focus:ring-indigo-500">
+                                <label for="opSubtraction" class="ml-2 block text-sm text-gray-900">Subtraction</label>
+                            </div>
+                            <div class="flex items-center">
+                                <input id="opMultiplication" type="checkbox" class="h-4 w-4 text-indigo-600 border-gray-300 rounded focus:ring-indigo-500">
+                                <label for="opMultiplication" class="ml-2 block text-sm text-gray-900">Multiplication</label>
+                            </div>
+                            <div class="flex items-center">
+                                <input id="opDivision" type="checkbox" class="h-4 w-4 text-indigo-600 border-gray-300 rounded focus:ring-indigo-500">
+                                <label for="opDivision" class="ml-2 block text-sm text-gray-900">Division</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="mt-8 flex justify-end space-x-4">
+                     <button id="saveSettingsBtn" class="btn bg-indigo-600 text-white font-bold py-2 px-4 rounded-md hover:bg-indigo-700">Save & Restart</button>
+                     <button id="closeSettingsBtn" class="btn bg-gray-200 text-gray-800 font-bold py-2 px-4 rounded-md hover:bg-gray-300">Close</button>
+                </div>
+            </div>
+        </div>
+        
+    </main>
+
+    <footer class="text-center py-4 text-sm text-gray-500">
+        Made with ❤️ by Gaurav Chachra
+    </footer>
+
+
+    <script>
+        /**
+         * @file A single-file web application for an adaptive math quiz.
+         * @author Gaurav Chachra & Gemini
+         * @version 2.2
+         * * @description
+         * This application provides a math quiz that adapts its difficulty based on user performance.
+         * Key features include:
+         * - 5 difficulty levels for addition, subtraction, multiplication, and division.
+         * - A configurable timer with target and fail times, displayed as a circular progress bar.
+         * - A detailed settings panel to customize the game experience, with settings saved to localStorage.
+         * - A configurable number of questions to end the test.
+         * - A final score screen at the end of the test based on points.
+         */
+
+        // --------------------------------------------------------------------------------
+        // --- DOM Element References ---
+        // --------------------------------------------------------------------------------
+        
+        // Main view containers
+        const startView = document.getElementById('start-view');
+        const gameView = document.getElementById('game-view');
+        const endView = document.getElementById('end-view');
+
+        // Buttons
+        const startGameBtn = document.getElementById('startGameBtn');
+        const restartBtn = document.getElementById('restartBtn');
+        const restartTestBtn = document.getElementById('restartTestBtn');
+        const checkBtn = document.getElementById('checkBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        
+        // Game UI elements
+        const questionEl = document.getElementById('question');
+        const answerEl = document.getElementById('answer');
+        const feedbackEl = document.getElementById('feedback');
+        const finalScoreEl = document.getElementById('finalScore');
+        const currentQuestionNumberEl = document.getElementById('currentQuestionNumber');
+        const totalQuestionsEl = document.getElementById('totalQuestions');
+        const timerDisplayEl = document.getElementById('timer-display');
+        const timerProgressEl = document.getElementById('timer-progress');
+        const timerTextEl = document.getElementById('timer-text');
+        const targetTimeLabelEl = document.getElementById('target-time-label');
+        
+        // Settings Modal elements
+        const settingsBtn = document.getElementById('settingsBtn');
+        const settingsModal = document.getElementById('settingsModal');
+        const saveSettingsBtn = document.getElementById('saveSettingsBtn');
+        const closeSettingsBtn = document.getElementById('closeSettingsBtn');
+
+        // Collections of settings inputs for easier access
+        const settingsInputs = {
+            defaultLevel: document.getElementById('defaultLevel'),
+            testQuestionCount: document.getElementById('testQuestionCount'),
+            targetTime: document.getElementById('targetTime'),
+            slowFailTime: document.getElementById('slowFailTime'),
+            scoreCorrect: document.getElementById('scoreCorrect'),
+            scoreCorrectSlow: document.getElementById('scoreCorrectSlow'),
+            transitionTime: document.getElementById('transitionTime'),
+            pointsWrong: document.getElementById('pointsWrong'),
+        };
+        const settingsCheckboxes = {
+            showTimer: document.getElementById('showTimer')
+        };
+        const opCheckboxes = {
+            addition: document.getElementById('opAddition'),
+            subtraction: document.getElementById('opSubtraction'),
+            multiplication: document.getElementById('opMultiplication'),
+            division: document.getElementById('opDivision')
+        };
+        
+        // --------------------------------------------------------------------------------
+        // --- Global State Variables ---
+        // --------------------------------------------------------------------------------
+
+        let settings;           // Object to hold all user-configurable settings.
+        let correctAnswer;      // Stores the correct answer for the current question.
+        let currentLevel;       // The player's current difficulty level (1-5).
+        let startTime;          // Timestamp when a new question is displayed, used for the timer.
+        let timerInterval;      // Holds the interval ID for the question timer, so it can be cleared.
+        let levelProgress;      // A percentage (-100 to 100) tracking progress towards the next/previous level.
+        let questionCount;      // Tracks the number of questions answered in the current test.
+        let score;              // The player's current score for the test.
+
+        // --------------------------------------------------------------------------------
+        // --- Settings Management ---
+        // --------------------------------------------------------------------------------
+
+        /**
+         * Loads settings from localStorage. If no settings are found, it uses a set of
+         * default values. It then populates the settings modal with the loaded values.
+         */
+        function loadSettings() {
+            const savedSettings = localStorage.getItem('mathWhizSettings');
+            const defaultSettings = {
+                defaultLevel: 1,
+                testQuestionCount: 25,
+                targetTime: 30,
+                slowFailTime: 60,
+                scoreCorrect: 10,
+                scoreCorrectSlow: 5,
+                transitionTime: 2,
+                pointsWrong: 5,
+                showTimer: true,
+                enabledOps: {
+                    addition: true,
+                    subtraction: true,
+                    multiplication: true,
+                    division: false
+                }
+            };
+            settings = savedSettings ? JSON.parse(savedSettings) : defaultSettings;
+
+            // This ensures that if new settings are added to the app, users with old
+            // saved settings will get the new default values.
+            if (settings.showTimer === undefined) settings.showTimer = defaultSettings.showTimer;
+            if (settings.testQuestionCount === undefined) settings.testQuestionCount = defaultSettings.testQuestionCount;
+            if (!settings.enabledOps) settings.enabledOps = defaultSettings.enabledOps;
+            
+            // Clean up obsolete settings from older versions.
+            delete settings.upwardSensitivity;
+            delete settings.downwardSensitivity;
+            delete settings.gameMode;
+
+            // Populate the settings modal UI with the loaded settings.
+            for (const key in settingsInputs) {
+                if(settingsInputs[key]) settingsInputs[key].value = settings[key];
+            }
+            for (const key in settingsCheckboxes) {
+                settingsCheckboxes[key].checked = settings[key];
+            }
+            for (const op in settings.enabledOps) {
+                if (opCheckboxes[op]) opCheckboxes[op].checked = settings.enabledOps[op];
+            }
+            toggleTimerSettingsVisibility();
+        }
+
+        /**
+         * Saves the current values from the settings modal to the global `settings` object
+         * and persists them to localStorage. Then, it re-initializes the app.
+         */
+        function saveSettings() {
+            for (const key in settingsInputs) {
+                if(!settingsInputs[key]) continue;
+                const value = parseInt(settingsInputs[key].value);
+                 if (!isNaN(value)) settings[key] = value;
+            }
+            for (const key in settingsCheckboxes) {
+                settings[key] = settingsCheckboxes[key].checked;
+            }
+            for (const op in opCheckboxes) {
+                if (opCheckboxes[op]) settings.enabledOps[op] = opCheckboxes[op].checked;
+            }
+            localStorage.setItem('mathWhizSettings', JSON.stringify(settings));
+            initializeApp(); // Restart the app to apply new settings.
+            settingsModal.classList.add('hidden');
+        }
+
+        /**
+         * Shows or hides the timer-related settings fields based on whether the main
+         * "Enable/Disable Timer" checkbox is checked.
+         */
+        function toggleTimerSettingsVisibility() {
+            const timerDependentFields = document.querySelectorAll('.timer-dependent');
+            const isTimerEnabled = settingsCheckboxes.showTimer.checked;
+            timerDependentFields.forEach(field => field.classList.toggle('hidden', !isTimerEnabled));
+        }
+
+        // --------------------------------------------------------------------------------
+        // --- Core Game Flow ---
+        // --------------------------------------------------------------------------------
+
+        /**
+         * Initializes the application on page load. It loads settings and displays the start screen.
+         */
+        function initializeApp() {
+            loadSettings();
+            startView.classList.remove('hidden');
+            gameView.classList.add('hidden');
+            endView.classList.add('hidden');
+            restartBtn.classList.add('hidden');
+            const oldColorClasses = ['bg-gray-100', 'bg-blue-50', 'bg-green-50', 'bg-yellow-50', 'bg-red-50', 'bg-blue-100', 'bg-green-100', 'bg-yellow-100', 'bg-red-100', 'bg-gray-200', 'bg-blue-200', 'bg-green-200', 'bg-yellow-200', 'bg-red-200'];
+            document.body.classList.remove(...oldColorClasses);
+            document.body.classList.add('bg-gray-300');
+        }
+
+        /**
+         * Starts a new game session. It resets the state (level, counts, etc.),
+         * switches to the game view, and generates the first question.
+         */
+        function startGame() {
+            startView.classList.add('hidden');
+            endView.classList.add('hidden');
+            gameView.classList.remove('hidden');
+            restartBtn.classList.remove('hidden');
+            
+            timerDisplayEl.classList.toggle('hidden', !settings.showTimer);
+            if (settings.showTimer) targetTimeLabelEl.textContent = `Target - ${settings.targetTime}s`;
+            
+            // Reset game state variables.
+            currentLevel = settings.defaultLevel;
+            levelProgress = 0;
+            questionCount = 0;
+            score = 0;
+
+            generateQuestion();
+            answerEl.blur(); // Deselect the answer field on start.
+        }
+
+        /**
+         * Ends the current test, hides the game view, and displays the final score.
+         */
+        function endTest() {
+            gameView.classList.add('hidden');
+            endView.classList.remove('hidden');
+            const maxScore = settings.testQuestionCount * settings.scoreCorrect;
+            finalScoreEl.textContent = `${score} / ${maxScore}`;
+        }
+
+        /**
+         * Updates all visible UI elements to reflect the current game state.
+         */
+        function updateUI() {
+            currentQuestionNumberEl.textContent = questionCount;
+            totalQuestionsEl.textContent = settings.testQuestionCount;
+        }
+        
+        /**
+         * Starts and manages the question timer. Updates the circular progress bar
+         * and text every second. Also handles the color change logic and triggers
+         * the time-up condition.
+         */
+        function startTimer() {
+            // Set up the SVG circle for animation.
+            const radius = timerProgressEl.r.baseVal.value;
+            const circumference = 2 * Math.PI * radius;
+            timerProgressEl.style.strokeDasharray = circumference;
+            timerProgressEl.style.strokeDashoffset = circumference;
+            
+            startTime = Date.now();
+            timerInterval = setInterval(() => {
+                const elapsedTime = Math.floor((Date.now() - startTime) / 1000);
+                timerTextEl.textContent = `${elapsedTime}s`;
+                
+                // Calculate the progress of the circle's stroke.
+                const progress = Math.min(elapsedTime / settings.slowFailTime, 1);
+                timerProgressEl.style.strokeDashoffset = circumference - progress * circumference;
+
+                // Dynamically change the timer color based on elapsed time.
+                timerProgressEl.classList.remove('text-purple-600', 'text-orange-500', 'text-red-500');
+                if (elapsedTime >= settings.slowFailTime) {
+                    timerProgressEl.classList.add('text-red-500');
+                    handleTimeUp(); // This call will also clear the interval.
+                } else if (elapsedTime > settings.targetTime) {
+                    timerProgressEl.classList.add('text-orange-500');
+                } else {
+                    timerProgressEl.classList.add('text-purple-600');
+                }
+            }, 1000);
+        }
+
+        /**
+         * Generates a new math question based on the current level and enabled operations.
+         * Resets the UI elements for the new question.
+         */
+        function generateQuestion() {
+            if (questionCount >= settings.testQuestionCount) {
+                endTest();
+                return;
+            }
+            questionCount++;
+            updateUI();
+
+            const availableOps = Object.keys(settings.enabledOps).filter(op => settings.enabledOps[op]);
+            if (availableOps.length === 0) {
+                questionEl.textContent = 'Enable an operation in Settings!';
+                checkBtn.disabled = true;
+                return;
+            }
+
+            const operation = availableOps[getRandomInt(0, availableOps.length - 1)];
+            let num1, num2, questionText;
+
+            // Generate numbers based on the selected operation and current level.
+            switch (operation) {
+                case 'addition':
+                    [num1, num2] = getAdditionNumbers(currentLevel);
+                    correctAnswer = num1 + num2;
+                    questionText = `${num1} + ${num2}`;
+                    break;
+                case 'subtraction':
+                    [num1, num2] = getSubtractionNumbers(currentLevel);
+                    correctAnswer = num1 - num2;
+                    questionText = `${num1} - ${num2}`;
+                    break;
+                case 'multiplication':
+                    [num1, num2] = getMultiplicationNumbers(currentLevel);
+                    correctAnswer = num1 * num2;
+                    questionText = `${num1} x ${num2}`;
+                    break;
+                case 'division':
+                    [num1, num2] = getDivisionNumbers(currentLevel);
+                    correctAnswer = num1 / num2;
+                    questionText = `${num1} ÷ ${num2}`;
+                    break;
+            }
+
+            // Reset the UI for the new question.
+            questionEl.textContent = questionText;
+            answerEl.value = '';
+            feedbackEl.textContent = '';
+            answerEl.disabled = false;
+            checkBtn.classList.remove('hidden');
+            checkBtn.disabled = false;
+            checkBtn.classList.remove('bg-gray-400', 'cursor-not-allowed');
+            checkBtn.classList.add('bg-indigo-600', 'hover:bg-indigo-700');
+            nextBtn.classList.add('hidden');
+            answerEl.focus();
+            
+            // Stop any existing timer and reset the circular timer's appearance.
+            clearInterval(timerInterval);
+            const radius = timerProgressEl.r.baseVal.value;
+            const circumference = 2 * Math.PI * radius;
+            timerProgressEl.style.strokeDashoffset = circumference;
+            timerProgressEl.classList.remove('text-orange-500', 'text-red-500');
+            timerProgressEl.classList.add('text-purple-600');
+            timerTextEl.textContent = `0s`;
+
+            if (settings.showTimer) startTimer();
+        }
+
+        /**
+         * Main function to handle the answer checking process. It is triggered
+         * by the "Check Answer" button or Enter key.
+         */
+        function checkAnswer() {
+            if (checkBtn.disabled) return;
+            const userAnswer = parseInt(answerEl.value);
+            if (isNaN(userAnswer)) {
+                feedbackEl.textContent = 'Please enter a number.';
+                feedbackEl.className = 'feedback mt-4 text-xl font-semibold text-yellow-600';
+                return;
+            }
+            
+            // Stop the timer and disable inputs.
+            clearInterval(timerInterval);
+            answerEl.disabled = true;
+            checkBtn.disabled = true;
+            checkBtn.classList.add('bg-gray-400', 'cursor-not-allowed');
+            checkBtn.classList.remove('bg-indigo-600', 'hover:bg-indigo-700');
+
+            const responseTime = (Date.now() - startTime) / 1000;
+            // Route to the appropriate handler.
+            if (userAnswer === correctAnswer) {
+                handleCorrectAnswer(responseTime);
+            } else {
+                handleIncorrectAnswer();
+            }
+        }
+        
+        /**
+         * Handles the logic for a correct answer.
+         * @param {number} responseTime - The time in seconds it took the user to answer.
+         */
+        function handleCorrectAnswer(responseTime) {
+            // Check if the answer was within the target time or if the timer is disabled.
+            if (!settings.showTimer || responseTime <= settings.targetTime) {
+                score += settings.scoreCorrect;
+                feedbackEl.textContent = 'Correct!';
+                // Only progress if not at the max level.
+                if (currentLevel < 5) {
+                    levelProgress = Math.max(0, levelProgress) + 33.34; // Add to positive progress.
+                    // If progress reaches 100%, level up.
+                    if (levelProgress >= 100) {
+                        currentLevel++;
+                        feedbackEl.textContent = 'Correct!'; // No more level up message
+                        levelProgress = 0;
+                    }
+                }
+            } else {
+                score += settings.scoreCorrectSlow;
+                // Handle correct but slow answers, which penalize level progress.
+                feedbackEl.textContent = 'Correct, but a bit slow.';
+                if (currentLevel > 1) {
+                    levelProgress = levelProgress > 0 ? -50 : levelProgress - 50;
+                    if (levelProgress <= -100) {
+                        currentLevel--;
+                        feedbackEl.textContent = 'Correct, but a bit slow.'; // No more level down message
+                        levelProgress = 0;
+                    }
+                } else {
+                    levelProgress = 0; // At level 1, a slow answer resets progress but doesn't go negative.
+                }
+            }
+            feedbackEl.className = 'feedback mt-4 text-xl font-semibold text-green-600';
+            updateUI();
+            // Automatically move to the next question after a delay.
+            setTimeout(generateQuestion, settings.transitionTime * 1000);
+        }
+
+        /**
+         * Handles the logic for an incorrect answer. It updates level progress,
+         * shows the correct answer, and displays the "Next Question" button.
+         */
+        function handleIncorrectAnswer() {
+            score = Math.max(0, score - settings.pointsWrong); // Score cannot go below 0.
+            let feedbackText = `Not quite. The correct answer was ${correctAnswer}.`;
+            // Only penalize level progress if not at the minimum level.
+            if (currentLevel > 1) {
+                levelProgress = levelProgress > 0 ? -50 : levelProgress - 50;
+                if (levelProgress <= -100) {
+                    currentLevel--;
+                    // No level down message
+                    levelProgress = 0;
+                }
+            } else {
+                levelProgress = 0; // At level 1, reset progress.
+            }
+            feedbackEl.textContent = feedbackText;
+            feedbackEl.className = 'feedback mt-4 text-xl font-semibold text-red-600';
+            checkBtn.classList.add('hidden');
+            nextBtn.classList.remove('hidden'); // Allow user to proceed manually.
+            updateUI();
+        }
+        
+        /**
+         * Handles the logic for when the timer runs out. This is treated as an incorrect answer.
+         */
+        function handleTimeUp() {
+            clearInterval(timerInterval); // Stop the timer.
+            // Disable inputs to prevent further action.
+            answerEl.disabled = true;
+            checkBtn.disabled = true;
+            checkBtn.classList.add('bg-gray-400', 'cursor-not-allowed');
+            checkBtn.classList.remove('bg-indigo-600', 'hover:bg-indigo-700');
+
+            score = Math.max(0, score - settings.pointsWrong); // Score cannot go below 0.
+            let feedbackText = `Time up! The correct answer was ${correctAnswer}.`;
+            if (currentLevel > 1) {
+                levelProgress = levelProgress > 0 ? -50 : levelProgress - 50;
+                if (levelProgress <= -100) {
+                    currentLevel--;
+                    // No level down message
+                    levelProgress = 0;
+                }
+            } else {
+                levelProgress = 0;
+            }
+            feedbackEl.textContent = feedbackText;
+            feedbackEl.className = 'feedback mt-4 text-xl font-semibold text-red-600';
+            checkBtn.classList.add('hidden');
+            nextBtn.classList.remove('hidden');
+            updateUI();
+        }
+
+        // --------------------------------------------------------------------------------
+        // --- Number Generation and Utility Functions ---
+        // --------------------------------------------------------------------------------
+
+        /**
+         * Generates a random integer between a min and max value (inclusive).
+         * @param {number} min - The minimum possible value.
+         * @param {number} max - The maximum possible value.
+         * @returns {number} A random integer.
+         */
+        function getRandomInt(min, max) {
+            min = Math.ceil(min);
+            max = Math.floor(max);
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        /**
+         * Generates two numbers for an addition problem based on the difficulty level.
+         * @param {number} level - The current game level (1-5).
+         * @returns {number[]} An array containing two numbers.
+         */
+        function getAdditionNumbers(level) {
+            switch(level) {
+                case 1: return [getRandomInt(1, 20), getRandomInt(1, 20)];
+                case 2: return [getRandomInt(10, 50), getRandomInt(10, 50)];
+                case 3: return [getRandomInt(50, 100), getRandomInt(50, 100)];
+                case 4: return [getRandomInt(100, 500), getRandomInt(100, 500)];
+                case 5: return [getRandomInt(500, 999), getRandomInt(500, 999)];
+                default: return [1, 1];
+            }
+        }
+
+        /**
+         * Generates two numbers for a subtraction problem, ensuring the result is positive.
+         * @param {number} level - The current game level (1-5).
+         * @returns {number[]} An array containing two numbers [minuend, subtrahend].
+         */
+        function getSubtractionNumbers(level) {
+            let num1, num2;
+             switch(level) {
+                case 1: num1 = getRandomInt(10, 20); num2 = getRandomInt(1, 9); break;
+                case 2: num1 = getRandomInt(20, 50); num2 = getRandomInt(10, 30); break;
+                case 3: num1 = getRandomInt(50, 100); num2 = getRandomInt(20, 70); break;
+                case 4: num1 = getRandomInt(100, 500); num2 = getRandomInt(50, 300); break;
+                case 5: num1 = getRandomInt(500, 1000); num2 = getRandomInt(100, 800); break;
+                default: num1 = 5; num2 = 2;
+            }
+            return num1 > num2 ? [num1, num2] : [num2, num1];
+        }
+
+        /**
+         * Generates two numbers for a multiplication problem based on the difficulty level.
+         * @param {number} level - The current game level (1-5).
+         * @returns {number[]} An array containing two numbers.
+         */
+        function getMultiplicationNumbers(level) {
+            let num1, num2;
+            switch(level) {
+                case 1: return [getRandomInt(2, 5), getRandomInt(2, 5)];
+                case 2:
+                    num1 = getRandomInt(2, 5);
+                    num2 = getRandomInt(5, 9);
+                    return Math.random() < 0.5 ? [num1, num2] : [num2, num1];
+                case 3:
+                    num1 = getRandomInt(2, 9);
+                    num2 = getRandomInt(10, 19);
+                    return Math.random() < 0.5 ? [num1, num2] : [num2, num1];
+                case 4: return [getRandomInt(10, 19), getRandomInt(10, 19)];
+                case 5: return [getRandomInt(10, 49), getRandomInt(10, 49)];
+                default: return [2, 2];
+            }
+        }
+
+        /**
+         * Generates a dividend and divisor for a division problem, ensuring the result is a natural number.
+         * @param {number} level - The current game level (1-5).
+         * @returns {number[]} An array containing two numbers [dividend, divisor].
+         */
+        function getDivisionNumbers(level) {
+            let dividend, divisor, result;
+            switch(level) {
+                case 1:
+                    do {
+                        divisor = getRandomInt(2, 9);
+                        result = getRandomInt(2, 10);
+                        dividend = divisor * result;
+                    } while (dividend < 10 || dividend > 20);
+                    return [dividend, divisor];
+                case 2:
+                    do {
+                        divisor = getRandomInt(2, 9);
+                        result = getRandomInt(2, 25);
+                        dividend = divisor * result;
+                    } while (dividend < 10 || dividend > 50);
+                    return [dividend, divisor];
+                case 3:
+                     do {
+                        divisor = getRandomInt(2, 9);
+                        result = getRandomInt(5, 50);
+                        dividend = divisor * result;
+                    } while (dividend < 10 || dividend > 99);
+                    return [dividend, divisor];
+                case 4:
+                    do {
+                        divisor = getRandomInt(10, 49);
+                        result = getRandomInt(2, 9);
+                        dividend = divisor * result;
+                    } while (dividend > 99);
+                     return [dividend, divisor];
+                case 5:
+                    do {
+                        divisor = getRandomInt(10, 99);
+                        result = getRandomInt(2, 50);
+                        dividend = divisor * result;
+                    } while (dividend < 100 || dividend > 999);
+                    return [dividend, divisor];
+                default:
+                    return [12, 4];
+            }
+        }
+
+        // --------------------------------------------------------------------------------
+        // --- Event Listeners ---
+        // --------------------------------------------------------------------------------
+        // This section connects the functions above to user interactions.
+
+        startGameBtn.addEventListener('click', startGame);
+        restartBtn.addEventListener('click', initializeApp);
+        restartTestBtn.addEventListener('click', startGame);
+        checkBtn.addEventListener('click', checkAnswer);
+        answerEl.addEventListener('keyup', (event) => { if (event.key === 'Enter' && !checkBtn.disabled) checkAnswer(); });
+        nextBtn.addEventListener('click', () => { generateQuestion(); answerEl.blur(); });
+        
+        // Settings Modal Listeners
+        settingsBtn.addEventListener('click', () => settingsModal.classList.remove('hidden'));
+        closeSettingsBtn.addEventListener('click', () => settingsModal.classList.add('hidden'));
+        saveSettingsBtn.addEventListener('click', saveSettings);
+        settingsCheckboxes.showTimer.addEventListener('change', toggleTimerSettingsVisibility);
+
+        // --- Initial Load ---
+        // This is the entry point of the script when the page finishes loading.
+        window.onload = initializeApp;
+    </script></body>
+</html>
+
+
