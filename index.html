@@ -724,12 +724,24 @@
          * @returns {number[]} An array containing two numbers.
          */
         function getAdditionNumbers(level) {
+            let num1, num2;
             switch(level) {
-                case 1: return [getRandomInt(1, 20), getRandomInt(1, 20)];
-                case 2: return [getRandomInt(10, 50), getRandomInt(10, 50)];
-                case 3: return [getRandomInt(50, 100), getRandomInt(50, 100)];
-                case 4: return [getRandomInt(100, 500), getRandomInt(100, 500)];
-                case 5: return [getRandomInt(500, 999), getRandomInt(500, 999)];
+                case 1:
+                    num1 = getRandomInt(1, 9);
+                    num2 = getRandomInt(1, 19);
+                    return Math.random() < 0.5 ? [num1, num2] : [num2, num1];
+                case 2:
+                    num1 = getRandomInt(1, 19);
+                    num2 = getRandomInt(20, 99);
+                    return Math.random() < 0.5 ? [num1, num2] : [num2, num1];
+                case 3:
+                    return [getRandomInt(10, 99), getRandomInt(10, 99)];
+                case 4:
+                    num1 = getRandomInt(10, 99);
+                    num2 = getRandomInt(100, 999);
+                     return Math.random() < 0.5 ? [num1, num2] : [num2, num1];
+                case 5:
+                    return [getRandomInt(100, 999), getRandomInt(100, 999)];
                 default: return [1, 1];
             }
         }
@@ -742,12 +754,28 @@
         function getSubtractionNumbers(level) {
             let num1, num2;
              switch(level) {
-                case 1: num1 = getRandomInt(10, 20); num2 = getRandomInt(1, 9); break;
-                case 2: num1 = getRandomInt(20, 50); num2 = getRandomInt(10, 30); break;
-                case 3: num1 = getRandomInt(50, 100); num2 = getRandomInt(20, 70); break;
-                case 4: num1 = getRandomInt(100, 500); num2 = getRandomInt(50, 300); break;
-                case 5: num1 = getRandomInt(500, 1000); num2 = getRandomInt(100, 800); break;
-                default: num1 = 5; num2 = 2;
+                case 1:
+                    num1 = getRandomInt(1, 9);
+                    num2 = getRandomInt(1, 9);
+                    break;
+                case 2:
+                    num1 = getRandomInt(1, 9);
+                    num2 = getRandomInt(10, 19);
+                    break;
+                case 3:
+                    num1 = getRandomInt(1, 19);
+                    num2 = getRandomInt(20, 49);
+                    break;
+                case 4:
+                    num1 = getRandomInt(1, 49);
+                    num2 = getRandomInt(50, 99);
+                    break;
+                case 5:
+                    num1 = getRandomInt(50, 99);
+                    num2 = getRandomInt(100, 149);
+                    break;
+                default:
+                    num1 = 5; num2 = 2;
             }
             return num1 > num2 ? [num1, num2] : [num2, num1];
         }
@@ -760,17 +788,20 @@
         function getMultiplicationNumbers(level) {
             let num1, num2;
             switch(level) {
-                case 1: return [getRandomInt(2, 5), getRandomInt(2, 5)];
+                case 1:
+                    return [getRandomInt(1, 5), getRandomInt(1, 5)];
                 case 2:
-                    num1 = getRandomInt(2, 5);
+                    num1 = getRandomInt(1, 5);
                     num2 = getRandomInt(5, 9);
                     return Math.random() < 0.5 ? [num1, num2] : [num2, num1];
                 case 3:
                     num1 = getRandomInt(2, 9);
                     num2 = getRandomInt(10, 19);
                     return Math.random() < 0.5 ? [num1, num2] : [num2, num1];
-                case 4: return [getRandomInt(10, 19), getRandomInt(10, 19)];
-                case 5: return [getRandomInt(10, 49), getRandomInt(10, 49)];
+                case 4:
+                    return [getRandomInt(10, 19), getRandomInt(10, 19)];
+                case 5:
+                    return [getRandomInt(10, 49), getRandomInt(10, 49)];
                 default: return [2, 2];
             }
         }
@@ -784,39 +815,29 @@
             let dividend, divisor, result;
             switch(level) {
                 case 1:
-                    do {
-                        divisor = getRandomInt(2, 9);
-                        result = getRandomInt(2, 10);
-                        dividend = divisor * result;
-                    } while (dividend < 10 || dividend > 20);
+                    divisor = getRandomInt(2, 9);
+                    result = getRandomInt(2, Math.floor(20 / divisor));
+                    dividend = divisor * result;
                     return [dividend, divisor];
                 case 2:
-                    do {
-                        divisor = getRandomInt(2, 9);
-                        result = getRandomInt(2, 25);
-                        dividend = divisor * result;
-                    } while (dividend < 10 || dividend > 50);
+                    divisor = getRandomInt(2, 9);
+                    result = getRandomInt(2, Math.floor(50 / divisor));
+                    dividend = divisor * result;
                     return [dividend, divisor];
                 case 3:
-                     do {
-                        divisor = getRandomInt(2, 9);
-                        result = getRandomInt(5, 50);
-                        dividend = divisor * result;
-                    } while (dividend < 10 || dividend > 99);
+                    divisor = getRandomInt(2, 9);
+                    result = getRandomInt(2, Math.floor(99 / divisor));
+                    dividend = divisor * result;
                     return [dividend, divisor];
                 case 4:
-                    do {
-                        divisor = getRandomInt(10, 49);
-                        result = getRandomInt(2, 9);
-                        dividend = divisor * result;
-                    } while (dividend > 99);
+                    divisor = getRandomInt(10, 33);
+                    result = getRandomInt(2, Math.floor(99 / divisor));
+                    dividend = divisor * result;
                      return [dividend, divisor];
                 case 5:
-                    do {
-                        divisor = getRandomInt(10, 99);
-                        result = getRandomInt(2, 50);
-                        dividend = divisor * result;
-                    } while (dividend < 100 || dividend > 999);
+                    divisor = getRandomInt(10, 99);
+                    result = getRandomInt(2, Math.floor(999 / divisor));
+                    dividend = divisor * result;
                     return [dividend, divisor];
                 default:
                     return [12, 4];
@@ -846,5 +867,6 @@
         window.onload = initializeApp;
     </script></body>
 </html>
+
 
 
